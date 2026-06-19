@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+# Prevent Python from writing .pyc files and enable buffering
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy Streamlit application file
+COPY streamlit_app.py .
+
+# Streamlit runs on 8501 by default, but Cloud Run overrides the PORT env variable (usually 8080)
+ENV PORT=8080
+EXPOSE 8080
+
+# Configure Streamlit to run on Cloud Run's port and disable browser/CORS checks if needed
+CMD exec streamlit run streamlit_app.py --server.port=$PORT --server.address=0.0.0.0
